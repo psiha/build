@@ -97,6 +97,43 @@ if ( NOT PSI_USE_LINKER STREQUAL "default" )
 endif()
 
 ################################################################################
+# Packed relative relocations (DT_RELR)
+# A position independent executable or shared object has a relative relocation
+# for every pointer-sized value that holds an address of its own image (vtables,
+# tables of function pointers, ...). By default each one is a 24 byte
+# `.rela.dyn` record, which costs file size, page cache and loader work at every
+# start. DT_RELR stores them as a bitmap, typically two orders of magnitude
+# smaller.
+# The price is a loader that knows DT_RELR (glibc 2.36 and later, musl 1.2.4 and
+# later). The link records it as a requirement on the symbol version
+# GLIBC_ABI_DT_RELR, so an older loader refuses the binary with a clear message
+# instead of misbehaving. That requirement is raised by whoever builds the
+# binary, so it is turned on only if the C library the build uses is glibc 2.36
+# or later, and only if the linker takes the option (probed with warnings as
+# errors, as some linkers only warn about a -z keyword they do not know).
+# Only Release links are affected. Set the option OFF to build for loaders
+# older than the build host's.
+################################################################################
+
+option( PSI_PACK_RELATIVE_RELOCS "Link Release binaries with packed relative relocations (-z pack-relative-relocs); needs a loader that knows DT_RELR (glibc 2.36+) at run time" ON )
+
+if ( PSI_PACK_RELATIVE_RELOCS )
+    include( CheckCXXSourceCompiles )
+    include( CheckLinkerFlag )
+    check_cxx_source_compiles( "#include <features.h>\n#if !defined( __GLIBC__ ) || !__GLIBC_PREREQ( 2, 36 )\n#error no DT_RELR in this C library\n#endif\nint main() {}" PSI_LIBC_HAS_DT_RELR )
+    # check_linker_flag replaces CMAKE_REQUIRED_LINK_OPTIONS with its argument, so
+    # the choice of linker and the treatment of warnings as errors go in it
+    set( PSI_relr_probe_options LINKER:--fatal-warnings LINKER:-z,pack-relative-relocs )
+    if ( NOT PSI_USE_LINKER STREQUAL "default" )
+        list( PREPEND PSI_relr_probe_options -fuse-ld=${PSI_USE_LINKER} )
+    endif()
+    check_linker_flag( CXX "${PSI_relr_probe_options}" PSI_LINKER_HAS_PACK_RELATIVE_RELOCS )
+    if ( PSI_LIBC_HAS_DT_RELR AND PSI_LINKER_HAS_PACK_RELATIVE_RELOCS )
+        list( APPEND PSI_common_link_options $<$<CONFIG:RELEASE>:-Wl,-z,pack-relative-relocs> )
+    endif()
+endif()
+
+################################################################################
 # malloc overcommit policy
 # Linux has a 'configurable' overcommit policy.
 # https://www.kernel.org/doc/html/v5.1/vm/overcommit-accounting.html
