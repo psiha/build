@@ -80,8 +80,12 @@ else()
     set( PSI_LTO_CACHE_SIZE        "8g"  CACHE STRING "Maximum on-disk size of the incremental LTO cache (lld-link size syntax, e.g. 8g, 512m)" )
     set( PSI_LTO_CACHE_PRUNE_AFTER "72h" CACHE STRING "Evict incremental LTO cache entries unused for longer than this (Xs/Xm/Xh, e.g. 72h)" )
 
-    set( PSI_linker_LTO           "/lldltocache:${CMAKE_CURRENT_BINARY_DIR}/lto.cache" )
-    list( APPEND PSI_linker_LTO   "/lldltocachepolicy:cache_size_bytes=${PSI_LTO_CACHE_SIZE}:prune_after=${PSI_LTO_CACHE_PRUNE_AFTER}" )
+    # the link options that only ThinLTO uses (see PSI_lto_flags); /threads (below) limits the whole link
+    set( PSI_linker_LTO_thin_only
+        "/lldltocache:${CMAKE_CURRENT_BINARY_DIR}/lto.cache"
+        "/lldltocachepolicy:cache_size_bytes=${PSI_LTO_CACHE_SIZE}:prune_after=${PSI_LTO_CACHE_PRUNE_AFTER}"
+    )
+    set( PSI_linker_LTO ${PSI_linker_LTO_thin_only} )
 
     if ( DEFINED ENV{CMAKE_BUILD_PARALLEL_LEVEL} )
         set( LTO_JOBS $ENV{CMAKE_BUILD_PARALLEL_LEVEL} )
