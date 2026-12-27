@@ -44,3 +44,13 @@ if( GCC )
         list( APPEND PSI_common_link_options -lc++ -lc++abi -lm -lc -lgcc )
     endif()
 endif()
+
+# Standard library precondition checks (subscripts, empty optionals, ...) for Debug and DevRelease. libc++'s Debug
+# already has its debug hardening mode (above); DevRelease gets the extensive one, which keeps the ABI. build_options.cmake
+# adds PSI_stl_dev_release_defines to the DevRelease configuration.
+if( ${PSI_CPP_LIBRARY} STREQUAL "libc++" )
+    set( PSI_stl_dev_release_defines -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE )
+else()
+    set( PSI_stl_dev_release_defines -D_GLIBCXX_ASSERTIONS )
+    list( APPEND PSI_compiler_debug_flags -D_GLIBCXX_ASSERTIONS )
+endif()
