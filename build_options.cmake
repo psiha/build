@@ -197,6 +197,35 @@ function( PSI_target_fix_debug_symbols_for_osx_lto target )
 endfunction()
 
 ################################################################################
+# LTO mode
+################################################################################
+
+# PSI_compiler_LTO and PSI_linker_LTO are the toolchain's default mode (ThinLTO
+# where there is one). This sets <compile_var> and <link_var> to the flags of
+# the requested mode, so a project can pick one per configuration:
+#   PSI_lto_flags( full compile_lto link_lto )
+#   PSI_add_compile_options( Release ${compile_lto} )
+#   PSI_add_link_options   ( Release ${link_lto}    )
+# "thin" is the default flags; "full" is the same flags with -flto=full and
+# without PSI_linker_LTO_thin_only (the ThinLTO cache, cache policy and job
+# count). Toolchains without ThinLTO (GCC, cl.exe) have one mode and get their
+# flags for either.
+function( PSI_lto_flags mode compile_var link_var )
+    if ( NOT mode MATCHES "^(full|thin)$" )
+        message( FATAL_ERROR "PSI_lto_flags: mode must be full or thin, not '${mode}'" )
+    endif()
+    set( compile_flags ${PSI_compiler_LTO} )
+    set( link_flags    ${PSI_linker_LTO}   )
+    if ( mode STREQUAL "full" AND THIN_LTO_SUPPORTED )
+        list( TRANSFORM compile_flags REPLACE "^-flto=thin$" "-flto=full" )
+        list( TRANSFORM link_flags    REPLACE "^-flto=thin$" "-flto=full" )
+        list( REMOVE_ITEM link_flags ${PSI_linker_LTO_thin_only} )
+    endif()
+    set( ${compile_var} ${compile_flags} PARENT_SCOPE )
+    set( ${link_var}    ${link_flags}    PARENT_SCOPE )
+endfunction()
+
+################################################################################
 # default options
 ################################################################################
 

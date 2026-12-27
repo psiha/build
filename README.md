@@ -22,6 +22,12 @@ Reusable components for cross-platform project builds.
 * CMake can (but does not have to) be closed at this point.
 * Open the generated native project using the appropriate IDE.
 
+## LTO mode
+
+`PSI_compiler_LTO` / `PSI_linker_LTO` are the toolchain's default flags (ThinLTO where it exists).
+`PSI_lto_flags( full|thin <compile variable> <link variable> )`, from `build_options.cmake`, gives the
+flags of one mode, so that each configuration of a project can state its own.
+
 ## LTO link-time knobs
 
 `lto_link_knobs.cmake` applies the options that steer the LTO backend (`--lto-O`/`--lto-CGO`,
