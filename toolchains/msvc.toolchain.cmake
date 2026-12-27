@@ -67,9 +67,6 @@ else()
     if ( ${CMAKE_GENERATOR} MATCHES "Visual Studio" )
         list( APPEND PSI_common_compiler_options /MP )
     endif()
-    # clang-cl does not recognize /std:c++latest flag
-    list( APPEND PSI_common_compiler_options $<$<COMPILE_LANGUAGE:CXX>:/clang:-std=c++2c> )
-    list( APPEND PSI_common_compiler_options $<$<NOT:$<COMPILE_LANGUAGE:CXX>>:/clang:-std=gnu2x> )
     # https://developercommunity.visualstudio.com/t/ClangCL-Broken-C23-STL-support/10801253
     list( APPEND PSI_common_compiler_options $<$<COMPILE_LANGUAGE:CXX>:-D_HAS_CXX23=1> )
 
