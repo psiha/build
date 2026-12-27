@@ -21,7 +21,7 @@
 #   endif
 #else
 #   define PSI_CMPLR GCC
-#   define PSI_WARNING_GCC_DISABLE(     x ) PSI_WARNING_COMMAND( gcc, ignored, #x )
+#   define PSI_WARNING_GCC_DISABLE(     x ) PSI_WARNING_COMMAND( GCC, ignored, #x )
 #   define PSI_WARNING_CLANG_DISABLE(   x )
 #   define PSI_WARNING_CLANGCL_DISABLE( x )
 #endif

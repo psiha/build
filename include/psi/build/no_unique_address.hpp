@@ -16,16 +16,10 @@
 // under -Werror.
 //
 // [[msvc::no_unique_address]] is the MSVC-specific spelling that opts in to
-// the layout effect on both real MSVC (from VS 17.5 / _MSC_VER 1935) and
-// Clang-CL targeting the MSVC ABI. Older MSVC has no equivalent - this macro
-// expands to nothing there, matching PSI_COLD's precedent of degrading to a
-// no-op on toolchains with no portable equivalent.
-#if defined( __clang__ ) && defined( _MSC_VER )
+// the layout effect on both real MSVC and Clang-CL targeting the MSVC ABI
+// (both define _MSC_VER).
+#ifdef _MSC_VER
 #   define PSI_NO_UNIQUE_ADDRESS [[ msvc::no_unique_address ]]
-#elif defined( _MSC_VER ) && _MSC_VER >= 1935
-#   define PSI_NO_UNIQUE_ADDRESS [[ msvc::no_unique_address ]]
-#elif defined( _MSC_VER )
-#   define PSI_NO_UNIQUE_ADDRESS
 #else
 #   define PSI_NO_UNIQUE_ADDRESS [[ no_unique_address ]]
 #endif
