@@ -233,15 +233,6 @@ unset( PSI_native_optimization ) # This makes no sense when cross-compiling.
 
 add_definitions( -DANDROID -D__ANDROID__ )
 
-
-################################################################################
-# malloc overcommit policy
-# @see the note in android-studio.toolchain.cmake
-################################################################################
-
-set( PSI_MALLOC_OVERCOMMIT_POLICY_default Full )
-
-
 ################################################################################
 # PSI_setup_target_for_arch()
 ################################################################################

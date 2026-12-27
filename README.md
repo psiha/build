@@ -39,6 +39,13 @@ units); inside a translation unit the compile step has already inlined at the de
 it there takes the compile-step option too (`COMPILE_INLINE_THRESHOLD`, independent of the link-time value). The same goes for any option that shapes the code of both pipelines (vectorizer, unroller): `LLVM_OPTIONS` gives a list of LLVM options to the compile step and to the link, `LTO_LINK_LLVM_OPTIONS` to the link only (the code generation options, which exist only there). The header of the file explains this, the platform branches
 (ELF/Mach-O lld and clang-cl lld-link) and the caveats.
 
+## Allocation overcommit policy
+
+`overcommit_policy.cmake` sets `PSI_overcommit_compile_definitions` from the cache entry
+`PSI_MALLOC_OVERCOMMIT_POLICY` (`Disabled`, `Partial` or `Full`; by default the platform's policy) and
+adds no compiler or linker option. `build_options.cmake` includes it; a project that does not use the build
+options can include it alone, after `project()`.
+
 ## Standard development environment
 * Tools:
     * [CMake](http://cmake.org)

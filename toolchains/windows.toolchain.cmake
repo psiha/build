@@ -9,16 +9,6 @@
 set( PSI_os_suffix    Windows           )
 set( CPACK_SYSTEM_NAME ${PSI_os_suffix} )
 
-################################################################################
-# malloc overcommit policy
-#
-# Windows does not use memory overcommit (even in its phone variants), i.e. OOM
-# conditions can be reliably caught and handled there.
-#                                             (01.05.2017. Domagoj Saric)
-################################################################################
-
-set( PSI_MALLOC_OVERCOMMIT_POLICY_default Disabled )
-
 # if using clang-cl, use msvc.toolchain.cmake
 if ( CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND NOT MSVC )
     message( STATUS "Using clang toolchain" )
