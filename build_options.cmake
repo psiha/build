@@ -255,15 +255,35 @@ set( CMAKE_C_STANDARD     23 )
 set( CMAKE_CXX_EXTENSIONS ON )
 
 set( PSI_compiler_dev_release_flags ${PSI_compiler_release_flags} )
-string( REPLACE "NDEBUG" "DEBUG" PSI_compiler_dev_release_flags "${PSI_compiler_dev_release_flags}" )
-if ( MSVC )
-    string( REPLACE "MD" "MDd" PSI_compiler_dev_release_flags "${PSI_compiler_dev_release_flags}" )
+# -DNDEBUG is added to the release flags below. It is still there when this file is included again by a nested project
+# and no toolchain file sets the flags anew (iOS).
+list( REMOVE_ITEM PSI_compiler_dev_release_flags -DNDEBUG )
+if ( CLANG_CL )
+    # The debug runtime, except for a target compiled with a sanitizer, which clang-cl does not support with it: that one
+    # gets the release runtime with the basic iterator checks. CMake decides it per target when it generates the build,
+    # so the project can add the sanitizer after this file, for the whole project or for one target. All targets linked
+    # into one binary need the same answer (lld-link reports a mismatch).
+    list( REMOVE_ITEM PSI_compiler_dev_release_flags -MD )
+    if ( "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_DEVRELEASE}" MATCHES "fsanitize=" )
+        set( PSI_compiler_uses_sanitizer 1 )
+    else()
+        set( PSI_compiler_uses_sanitizer $<BOOL:$<FILTER:$<TARGET_PROPERTY:COMPILE_OPTIONS>,INCLUDE,fsanitize=>> )
+    endif()
+    if ( NOT PSI_DO_NOT_ADD_DEFAULT_BUILD_FLAGS )
+        set( CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<AND:$<CONFIG:DevRelease>,$<NOT:${PSI_compiler_uses_sanitizer}>>:Debug>DLL" )
+        add_compile_definitions( $<$<AND:$<CONFIG:DevRelease>,${PSI_compiler_uses_sanitizer}>:_ITERATOR_DEBUG_LEVEL=1> )
+    endif()
+else()
+    if ( MSVC )
+        string( REPLACE "MD" "MDd" PSI_compiler_dev_release_flags "${PSI_compiler_dev_release_flags}" )
+    endif()
+    list( APPEND PSI_compiler_dev_release_flags -D_DEBUG )
 endif()
 list( APPEND PSI_compiler_release_flags -DNDEBUG )
 if( NOT PSI_DO_NOT_ADD_DEFAULT_BUILD_FLAGS )
-    PSI_add_compile_options( Debug      ${PSI_compiler_debug_flags}       ${PSI_compiler_debug_symbols}          )
-    PSI_add_compile_options( Release    ${PSI_compiler_release_flags}                                            )
-    PSI_add_compile_options( DevRelease ${PSI_compiler_dev_release_flags} ${PSI_compiler_debug_symbols} -D_DEBUG )
+    PSI_add_compile_options( Debug      ${PSI_compiler_debug_flags}       ${PSI_compiler_debug_symbols} )
+    PSI_add_compile_options( Release    ${PSI_compiler_release_flags}                                   )
+    PSI_add_compile_options( DevRelease ${PSI_compiler_dev_release_flags} ${PSI_compiler_debug_symbols} )
 
     add_compile_options    ( ${PSI_common_compiler_options} ${PSI_default_warnings}             )
     add_compile_definitions( ${PSI_common_compile_definitions}                                  )
