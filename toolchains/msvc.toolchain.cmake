@@ -104,6 +104,9 @@ else()
     # replace by at least the basic iterator debug level
     list( APPEND PSI_compiler_debug_flags -D_ITERATOR_DEBUG_LEVEL=1 )
 
+    # -W4 is clang's -Wall -Wextra: add the rest of the list the GCC-compatible drivers get (gcc_compatibles.cmake and
+    # clang.cmake)
+    list( APPEND PSI_default_warnings -Wconversion -Wshadow -Wstrict-aliasing -Wdocumentation -Wheader-guard )
     list( APPEND PSI_default_warnings -Wno-error=unused-command-line-argument -Wno-macro-redefined )
 
     # without these __cpp_rtti macro has incorrect definitions
