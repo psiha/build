@@ -62,52 +62,44 @@ function( PSI_add_cxx_compile_options_for_config configuration )
     endif()
 endfunction()
 
+# Removes options from the COMPILE_OPTIONS or LINK_OPTIONS property of the current directory (scope DIRECTORY) or of a
+# target (scope "TARGET;<target>"). An option goes only if it is set as given: removing -MD leaves -MDd. With a
+# configuration, it is the option as the PSI_*_options functions set it for that configuration.
+function( PSI_remove_options scope property configuration )
+    get_property( options ${scope} PROPERTY ${property} )
+    foreach( option ${ARGN} )
+        if ( configuration )
+            # NOTE: do NOT toupper - the CONFIG generator expression is case-sensitive with VS generators and the
+            # options were set with mixed-case configuration names (DevRelease, not DEVRELEASE).
+            set( option "$<$<CONFIG:${configuration}>:${option}>" )
+        endif()
+        list( REMOVE_ITEM options "${option}" )
+    endforeach()
+    set_property( ${scope} PROPERTY ${property} ${options} )
+endfunction()
+
 # Removes already set compile options for a given configuration.
 # Useful for unsetting flags set with the PSI_add_compile_options
 function( PSI_remove_compile_options_for_config configuration )
-    # NOTE: do NOT toupper — CONFIG generator expression is case-sensitive
-    # with VS generators and the actual options were set with mixed-case
-    # config names (e.g. DevRelease, not DEVRELEASE).
-    get_directory_property( current_compile_options COMPILE_OPTIONS )
-    foreach( arg ${ARGN} )
-        set( option $<$<CONFIG:${configuration}>:${arg}> )
-        string( REPLACE "${option}" "" current_compile_options "${current_compile_options}" )
-    endforeach()
-    set_directory_properties( PROPERTIES COMPILE_OPTIONS "${current_compile_options}" )
+    PSI_remove_options( DIRECTORY COMPILE_OPTIONS "${configuration}" ${ARGN} )
 endfunction()
 
 # Removes given compile options if they are already set.
 # Useful for undoing CMake's builtin add_compile_options.
 function( PSI_remove_compile_options )
-    get_directory_property( current_compile_options COMPILE_OPTIONS )
-    foreach( option ${ARGN} )
-        string( REPLACE "${option}" "" current_compile_options "${current_compile_options}" )
-    endforeach()
-    set_directory_properties( PROPERTIES COMPILE_OPTIONS "${current_compile_options}" )
+    PSI_remove_options( DIRECTORY COMPILE_OPTIONS "" ${ARGN} )
 endfunction()
 
 # Removes given compile options from given target for given build type.
 # Useful for undoing CMake's builtin target_compile_options
 function( PSI_target_remove_compile_options_for_config target configuration )
-    # NOTE: do NOT toupper — see PSI_remove_compile_options_for_config above.
-    get_target_property( current_compile_options ${target} COMPILE_OPTIONS )
-    foreach( arg ${ARGN} )
-        set( option $<$<CONFIG:${configuration}>:${arg}> )
-        string( REPLACE "${option}" "" current_compile_options "${current_compile_options}" )
-    endforeach()
-    set_target_properties( ${target} PROPERTIES COMPILE_OPTIONS "${current_compile_options}" )
+    PSI_remove_options( "TARGET;${target}" COMPILE_OPTIONS "${configuration}" ${ARGN} )
 endfunction()
 
 # Removes given compile options from given target.
 # Useful for undoing CMake's builtin target_compile_options
 function( PSI_target_remove_compile_options target )
-    # NOTE: do NOT toupper — CONFIG genexpr is case-sensitive with VS generators.
-    get_target_property( current_compile_options ${target} COMPILE_OPTIONS )
-    foreach( arg ${ARGN} )
-        set( option ${arg} )
-        string( REPLACE "${option}" "" current_compile_options "${current_compile_options}" )
-    endforeach()
-    set_target_properties( ${target} PROPERTIES COMPILE_OPTIONS "${current_compile_options}" )
+    PSI_remove_options( "TARGET;${target}" COMPILE_OPTIONS "" ${ARGN} )
 endfunction()
 
 ################################################################################
@@ -133,47 +125,25 @@ endfunction()
 # Removes given link options for given build type.
 # Useful for undoing the effect of PSI_add_link_options
 function( PSI_remove_link_options_for_config configuration )
-    # NOTE: do NOT toupper — CONFIG genexpr is case-sensitive with VS generators.
-    get_directory_property( current_link_options LINK_OPTIONS )
-    foreach( arg ${ARGN} )
-        set( option $<$<CONFIG:${configuration}>:${arg}> )
-        string( REPLACE "${option}" "" current_link_options "${current_link_options}" )
-    endforeach()
-    set_directory_properties( PROPERTIES LINK_OPTIONS "${current_link_options}" )
+    PSI_remove_options( DIRECTORY LINK_OPTIONS "${configuration}" ${ARGN} )
 endfunction()
 
 # Removes given link options.
 # Useful for undoing CMake's builtin add_link_options.
 function( PSI_remove_link_options )
-    get_directory_property( current_link_options LINK_OPTIONS )
-    foreach( option ${ARGN} )
-        string( REPLACE "${option}" "" current_link_options "${current_link_options}" )
-    endforeach()
-    set_directory_properties( PROPERTIES LINK_OPTIONS "${current_link_options}" )
+    PSI_remove_options( DIRECTORY LINK_OPTIONS "" ${ARGN} )
 endfunction()
 
 # Removes given link options from given target for given build type.
 # Useful for undoing CMake's builtin target_link_options.
 function( PSI_target_remove_link_options_for_config target configuration )
-    # NOTE: do NOT toupper — CONFIG genexpr is case-sensitive with VS generators.
-    get_target_property( current_link_options ${target} LINK_OPTIONS )
-    foreach( arg ${ARGN} )
-        set( option $<$<CONFIG:${configuration}>:${arg}> )
-        string( REPLACE "${option}" "" current_link_options "${current_link_options}" )
-    endforeach()
-    set_target_properties( ${target} PROPERTIES LINK_OPTIONS "${current_link_options}" )
+    PSI_remove_options( "TARGET;${target}" LINK_OPTIONS "${configuration}" ${ARGN} )
 endfunction()
 
 # Removes given link options from given target.
 # Useful for undoing CMake's builtin target_link_options.
 function( PSI_target_remove_link_options target )
-    # NOTE: do NOT toupper — CONFIG genexpr is case-sensitive with VS generators.
-    get_target_property( current_link_options ${target} LINK_OPTIONS )
-    foreach( arg ${ARGN} )
-        set( option ${arg} )
-        string( REPLACE "${option}" "" current_link_options "${current_link_options}" )
-    endforeach()
-    set_target_properties( ${target} PROPERTIES LINK_OPTIONS "${current_link_options}" )
+    PSI_remove_options( "TARGET;${target}" LINK_OPTIONS "" ${ARGN} )
 endfunction()
 
 # w/ LTO enabled w/ non-Xcode generators/build environment debug symbols (i.e.
