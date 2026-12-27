@@ -242,7 +242,12 @@ endif()
 # https://github.com/llvm/llvm-project/issues/83435
 #...and yet and yet...still w/ Clang 19.5 VS 17.14.16
 if ( CMAKE_CXX_COMPILER_ID MATCHES Clang AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT MATCHES MSVC )
-    add_compile_options( $<$<COMPILE_LANGUAGE:CXX>:/clang:-std=gnu++2c> )
+    # the one statement of the dialect for this driver (it does not take /std:c++latest); it comes after CMake's own
+    # standard flag, so it also raises targets that ask for an older standard
+    add_compile_options(
+        $<$<COMPILE_LANGUAGE:CXX>:/clang:-std=gnu++2c>
+        $<$<COMPILE_LANGUAGE:C>:/clang:-std=gnu2x>
+    )
 else()
     set( CMAKE_CXX_STANDARD 26 )
 endif()
