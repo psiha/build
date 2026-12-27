@@ -31,11 +31,6 @@ list( APPEND PSI_linker_release_flags "SHELL:-s ASSERTIONS=0" "SHELL:-s STACK_OV
 
 set( CMAKE_EXECUTABLE_SUFFIX ".html" )
 
-# depending on ABORTING_MALLOC and ALLOW_MEMORY_GROWTH emscripten settings
-# see: https://github.com/emscripten-core/emscripten/blob/master/src/settings.js
-
-set( PSI_MALLOC_OVERCOMMIT_POLICY_default Partial )
-
 # always use STRICT mode
 set( strict_mode "SHELL:-s STRICT=1" )
 list( APPEND PSI_common_compiler_options ${strict_mode} )

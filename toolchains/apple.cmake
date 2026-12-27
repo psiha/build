@@ -39,23 +39,6 @@ list( APPEND PSI_common_link_options $<$<CONFIG:RELEASE>:-dead_strip> )
 # info at all, so an exception thrown through one terminates.
 list( REMOVE_ITEM PSI_compiler_release_flags -fomit-frame-pointer )
 
-################################################################################
-# malloc overcommit policy
-#
-# iOS's behaviour (the "jetsam" mechanism) seems very similar to Android's
-# overcommit policy _and_ is non-configurable (through public APIs) - IOW:
-# disable/omit all memalloc failure handling there.
-# OSX uses a very similar mechanism as iOS ("memorystatus") yet it is not quite
-# clear what it does after all the 'idle exit' processes are killed... -
-# nonetheless use the same policy as for iOS.
-# http://newosxbook.com/articles/MemoryPressure.html
-# https://developer.apple.com/library/content/documentation/Performance/Conceptual/ManagingMemory/Articles/AboutMemory.html
-#                                             (01.05.2017. Domagoj Saric)
-################################################################################
-
-set( PSI_MALLOC_OVERCOMMIT_POLICY_default Full )
-
-
 # Xcode section
 # https://developer.apple.com/library/mac/documentation/DeveloperTools/Reference/XcodeBuildSettingRef/1-Build_Setting_Reference/build_setting_ref.html
 
