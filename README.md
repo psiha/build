@@ -76,6 +76,12 @@ options can include it alone, after `project()`.
 5. Test/verify.
 6. Publish.
 
+## Standalone build preamble
+
+`standalone_preamble.cmake` states what a psi library needs to configure on its own (Boost version,
+fetching of Boost and sibling psi libraries, the `Boost::boost` aggregate); the header of the file
+shows the bootstrap a library keeps.
+
 ## Related/similar endeavours
 
 * http://nickhutchinson.me/cmake-toolkit
